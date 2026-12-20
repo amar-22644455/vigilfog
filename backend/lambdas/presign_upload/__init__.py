@@ -1,0 +1,1 @@
+"""Presign upload Lambda package."""

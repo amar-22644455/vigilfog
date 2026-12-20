@@ -1,0 +1,13 @@
+services:
+  localstack:
+    image: localstack/localstack:4.4.0
+    container_name: vigilfog-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,lambda,dynamodb,sns,apigateway,sts,cloudformation
+      - PERSISTENCE=0
+      - AWS_DEFAULT_REGION=ap-south-1
+      - DEBUG=0
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"

@@ -1,0 +1,173 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  VigilFog - Google Maps-style Winter Fog Navigation with LocalStack,
+  OpenCV Dark Channel Prior, DynamoDB Geohash6 + TTL, SNS, and AWS Strands Agents.
+
+Parameters:
+  UploadBucketName:
+    Type: String
+    Default: vigilfog-uploads
+    Description: S3 bucket name for crowdsourced road/dashcam photo uploads.
+  ReportsTableName:
+    Type: String
+    Default: VigilFogReports
+    Description: DynamoDB table storing Geohash6 fog reports with TTL.
+  HazardTopicName:
+    Type: String
+    Default: vigilfog-hazard-alerts
+    Description: SNS topic for hazardous visibility alerts.
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 30
+    MemorySize: 512
+    Environment:
+      Variables:
+        S3_BUCKET_NAME: !Ref UploadBucketName
+        DYNAMODB_TABLE_NAME: !Ref ReportsTableName
+        SNS_TOPIC_NAME: !Ref HazardTopicName
+        POWERTOOLS_SERVICE_NAME: vigilfog
+
+Resources:
+  VigilFogUploadBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref UploadBucketName
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - '*'
+            AllowedMethods:
+              - GET
+              - PUT
+              - HEAD
+            AllowedOrigins:
+              - '*'
+            ExposedHeaders:
+              - ETag
+            MaxAge: 3600
+
+  VigilFogReportsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref ReportsTableName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: CorridorIndex
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  VigilFogHazardTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Ref HazardTopicName
+
+  PresignUploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: lambdas.presign_upload.handler.lambda_handler
+      Description: Generates S3 presigned PUT URLs for crowdsourced fog image uploads.
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref UploadBucketName
+      Events:
+        PresignApi:
+          Type: Api
+          Properties:
+            Path: /api/upload-url
+            Method: post
+
+  ProcessFogImageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: lambdas.process_fog_image.handler.lambda_handler
+      Description: Computes OpenCV visibility score on S3 upload, writes Geohash6 report to DynamoDB, and alerts SNS.
+      Timeout: 60
+      MemorySize: 1024
+      Environment:
+        Variables:
+          SNS_TOPIC_ARN: !Ref VigilFogHazardTopic
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref UploadBucketName
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReportsTableName
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt VigilFogHazardTopic.TopicName
+      Events:
+        S3UploadEvent:
+          Type: S3
+          Properties:
+            Bucket: !Ref VigilFogUploadBucket
+            Events: s3:ObjectCreated:*
+
+  RouteAnalyzerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: lambdas.route_analyzer.handler.lambda_handler
+      Description: Scores candidate routes against DynamoDB Geohash6 fog cells and invokes Auto-Pilot Strands advisor.
+      Timeout: 60
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ReportsTableName
+      Events:
+        AnalyzeRoutesApi:
+          Type: Api
+          Properties:
+            Path: /api/routes/analyze
+            Method: post
+
+  CorridorAdvisorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: lambdas.corridor_advisor.handler.lambda_handler
+      Description: Hybrid AWS Strands Agent providing proactive badges and Judge Mode follow-up Q&A with @tool traces.
+      Timeout: 60
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ReportsTableName
+      Events:
+        AdviseApi:
+          Type: Api
+          Properties:
+            Path: /api/advise
+            Method: post
+
+Outputs:
+  UploadBucketName:
+    Description: S3 bucket for road photo uploads
+    Value: !Ref VigilFogUploadBucket
+  ReportsTableName:
+    Description: DynamoDB table for Geohash6 fog reports
+    Value: !Ref VigilFogReportsTable
+  HazardTopicArn:
+    Description: SNS topic ARN for hazardous fog alerts
+    Value: !Ref VigilFogHazardTopic

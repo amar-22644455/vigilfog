@@ -1,0 +1,129 @@
+{
+  "places": [
+    {
+      "id": "greater_noida",
+      "label": "Greater Noida",
+      "display_name": "Greater Noida, Uttar Pradesh, India",
+      "lat": 28.4744,
+      "lng": 77.5040
+    },
+    {
+      "id": "agra",
+      "label": "Agra",
+      "display_name": "Agra, Uttar Pradesh, India",
+      "lat": 27.1767,
+      "lng": 78.0081
+    },
+    {
+      "id": "delhi",
+      "label": "Delhi",
+      "display_name": "New Delhi, Delhi, India",
+      "lat": 28.6139,
+      "lng": 77.2090
+    },
+    {
+      "id": "mathura",
+      "label": "Mathura",
+      "display_name": "Mathura, Uttar Pradesh, India",
+      "lat": 27.4924,
+      "lng": 77.6737
+    },
+    {
+      "id": "jewar",
+      "label": "Jewar",
+      "display_name": "Jewar, Gautam Buddha Nagar, Uttar Pradesh, India",
+      "lat": 28.1289,
+      "lng": 77.5580
+    },
+    {
+      "id": "palwal",
+      "label": "Palwal",
+      "display_name": "Palwal, Haryana, India",
+      "lat": 28.1487,
+      "lng": 77.3320
+    },
+    {
+      "id": "faridabad",
+      "label": "Faridabad",
+      "display_name": "Faridabad, Haryana, India",
+      "lat": 28.4089,
+      "lng": 77.3178
+    }
+  ],
+  "corridors": [
+    {
+      "corridor_id": "yamuna_expressway",
+      "name": "Yamuna Expressway",
+      "summary": "via Yamuna Expy (Fastest Default)",
+      "distance_km": 165.0,
+      "normal_eta_min": 145.0,
+      "coords": [
+        [28.4744, 77.5040],
+        [28.4120, 77.5190],
+        [28.3480, 77.5340],
+        [28.2650, 77.5460],
+        [28.1850, 77.5530],
+        [28.1289, 77.5580],
+        [28.0420, 77.5890],
+        [27.9510, 77.6240],
+        [27.8540, 77.6580],
+        [27.7620, 77.6880],
+        [27.6710, 77.7160],
+        [27.5815, 77.7420],
+        [27.4924, 77.7520],
+        [27.4050, 77.8120],
+        [27.3240, 77.8780],
+        [27.2510, 77.9430],
+        [27.1767, 78.0081]
+      ]
+    },
+    {
+      "corridor_id": "nh19_mathura_road",
+      "name": "NH-19 Mathura Road",
+      "summary": "via NH-19 / Palwal & Mathura",
+      "distance_km": 192.0,
+      "normal_eta_min": 175.0,
+      "coords": [
+        [28.4744, 77.5040],
+        [28.4420, 77.4150],
+        [28.4089, 77.3178],
+        [28.3410, 77.3260],
+        [28.2480, 77.3290],
+        [28.1487, 77.3320],
+        [28.0340, 77.3510],
+        [27.8910, 77.3720],
+        [27.7950, 77.4360],
+        [27.6840, 77.5150],
+        [27.5860, 77.5960],
+        [27.4924, 77.6737],
+        [27.4040, 77.7210],
+        [27.3190, 77.7680],
+        [27.2480, 77.8820],
+        [27.1767, 78.0081]
+      ]
+    },
+    {
+      "corridor_id": "eastern_peripheral",
+      "name": "Eastern Peripheral Expressway",
+      "summary": "via Eastern Peripheral Expy & NH-19",
+      "distance_km": 208.0,
+      "normal_eta_min": 185.0,
+      "coords": [
+        [28.4744, 77.5040],
+        [28.5320, 77.5450],
+        [28.5750, 77.4680],
+        [28.5410, 77.3580],
+        [28.4620, 77.2650],
+        [28.3520, 77.2410],
+        [28.2410, 77.2780],
+        [28.1487, 77.3320],
+        [27.9920, 77.3580],
+        [27.8450, 77.4010],
+        [27.6980, 77.5080],
+        [27.4924, 77.6737],
+        [27.3190, 77.7680],
+        [27.1767, 78.0081]
+      ]
+    }
+  ]
+}

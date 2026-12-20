@@ -1,0 +1,12 @@
+boto3
+aws-lambda-powertools
+strands-agents
+opencv-python-headless
+numpy
+Pillow
+pygeohash
+fastapi
+uvicorn
+requests
+python-dotenv
+pytest

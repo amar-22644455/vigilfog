@@ -1,0 +1,17 @@
+flowchart LR
+    UI["Google-Style React + Leaflet UI (:5173)"] -->|"1. Search From -> To"| GW["FastAPI Local Gateway (:8000)"]
+    UI -->|"2. Request Upload URL"| PRESIGN["PresignUploadFunction (Lambda)"]
+    PRESIGN -->|"Presigned PUT URL"| S3["LocalStack S3 (vigilfog-uploads)"]
+    UI -->|"3. Direct Browser PUT (JPEG/PNG)"| S3
+
+    S3 -->|"4. s3:ObjectCreated / notify-upload"| CV["ProcessFogImageFunction (OpenCV DCP Lambda)"]
+    CV -->|"5. Write Geohash6 + 6h TTL"| DDB["LocalStack DynamoDB (VigilFogReports + CorridorIndex)"]
+    CV -->|"6. If HAZARDOUS (<100m vis)"| SNS["LocalStack SNS (vigilfog-hazard-alerts)"]
+    SNS -->|"Live Alert Feed"| UI
+
+    GW -->|"Route Query + Offset"| ANALYZER["RouteAnalyzerFunction (Lambda)"]
+    ANALYZER -->|"Multi-Route Polylines (3s timeout)"| OSRM["OSRM API + corridors.json Fallback"]
+    ANALYZER -->|"Batch Geohash6 + Decay Query"| DDB
+    ANALYZER -->|"Auto-Pilot Analysis"| STRANDS["CorridorAdvisorFunction (AWS Strands @tool Agent)"]
+    STRANDS -->|"query_route_geohash_hazards / compare / TTL"| DDB
+    ANALYZER -->|"Routes + Markers + 1-Line AI Badge + @tool Trace"| UI
